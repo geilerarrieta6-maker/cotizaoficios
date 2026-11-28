@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotiza Oficios · cotizaciones en PDF y WhatsApp</title>
+  <meta name="description" content="Cotizador gratuito para electricistas, plomeros y oficios. Crea la cotización, guárdala en PDF o envíala por WhatsApp. Sin registro.">
+  <meta name="theme-color" content="#14181b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <p class="marca">Cotiza Oficios</p>
+    <h1>Cotiza en minutos y envíalo por WhatsApp.</h1>
+    <p class="subtitulo">Sin registro. Tus datos se guardan solo en este navegador.</p>
+  </header>
+
+  <main class="tablero">
+    <form id="formulario" class="formulario" novalidate>
+      <section class="bloque" aria-labelledby="t-oficio">
+        <h2 id="t-oficio">1. Tu oficio</h2>
+        <div class="rejilla">
+          <label class="campo">Nombre del profesional
+            <input type="text" autocomplete="name" maxlength="80" data-grupo="oficio" data-campo="profesional">
+            <span class="ayuda">Ej.: Jairo Montoya</span>
+          </label>
+          <label class="campo">Oficio
+            <input type="text" list="oficios" maxlength="60" data-grupo="oficio" data-campo="oficio">
+            <datalist id="oficios">
+              <option value="Electricista"></option>
+              <option value="Plomero"></option>
+              <option value="Cerrajero"></option>
+              <option value="Tapicero"></option>
+              <option value="Carpintero"></option>
+              <option value="Pintor"></option>
+              <option value="Técnico de aire acondicionado"></option>
+            </datalist>
+          </label>
+          <label class="campo">Teléfono o WhatsApp
+            <input type="tel" autocomplete="tel" maxlength="30" data-grupo="oficio" data-campo="telefono">
+          </label>
+          <label class="campo">Ciudad
+            <input type="text" autocomplete="address-level2" maxlength="60" data-grupo="oficio" data-campo="ciudad">
+          </label>
+        </div>
+      </section>
+
+      <section class="bloque" aria-labelledby="t-cliente">
+        <h2 id="t-cliente">2. Cliente y fechas</h2>
+        <div class="rejilla">
+          <label class="campo">Nombre del cliente
+            <input type="text" autocomplete="off" maxlength="80" data-grupo="cliente" data-campo="nombre">
+          </label>
+          <label class="campo">Dirección o referencia
+            <input type="text" autocomplete="off" maxlength="120" data-grupo="cliente" data-campo="direccion">
+          </label>
+          <label class="campo">Fecha
+            <input type="date" data-grupo="raiz" data-campo="fecha">
+          </label>
+          <label class="campo">Validez de la oferta
+            <select data-grupo="raiz" data-campo="validezDias">
+              <option value="7">7 días</option>
+              <option value="15">15 días</option>
+              <option value="30">30 días</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="bloque" aria-labelledby="t-trabajos">
+        <h2 id="t-trabajos">3. Trabajos y materiales</h2>
+        <ol id="lista-items" class="lista-items"></ol>
+        <button type="button" id="agregar-item" class="boton boton-secundario">+ Agregar trabajo</button>
+      </section>
+
+      <section class="bloque" aria-labelledby="t-totales">
+        <h2 id="t-totales">4. Descuento, IVA y notas</h2>
+        <div class="rejilla">
+          <label class="campo">Descuento (%)
+            <input type="number" min="0" max="100" step="0.5" inputmode="decimal" data-grupo="raiz" data-campo="descuentoPct">
+          </label>
+          <label class="campo campo-check">
+            <input type="checkbox" data-grupo="raiz" data-campo="aplicarIva">
+            <span>Aplicar IVA (19%)</span>
+          </label>
+          <label class="campo campo-ancho">Notas para el cliente
+            <textarea rows="3" maxlength="400" data-grupo="raiz" data-campo="notas"></textarea>
+          </label>
+        </div>
+      </section>
+    </form>
+
+    <aside class="columna-hoja" aria-label="Vista previa de la cotización">
+      <div id="errores" class="errores" role="alert" hidden></div>
+
+      <article id="hoja" class="hoja">
+        <header class="hoja-cabecera">
+          <div>
+            <p class="hoja-titulo">Cotización</p>
+            <p id="hoja-numero" class="hoja-numero"></p>
+          </div>
+          <div class="hoja-fechas">
+            <p id="hoja-fecha"></p>
+            <p id="hoja-validez"></p>
+          </div>
+        </header>
+        <div class="hoja-partes">
+          <div>
+            <p class="etiqueta">De</p>
+            <p id="hoja-profesional" class="hoja-fuerte"></p>
+            <p id="hoja-oficio"></p>
+            <p id="hoja-contacto"></p>
+          </div>
+          <div>
+            <p class="etiqueta">Para</p>
+            <p id="hoja-cliente" class="hoja-fuerte"></p>
+            <p id="hoja-direccion"></p>
+          </div>
+        </div>
+        <table class="hoja-tabla">
+          <thead>
+            <tr><th scope="col">Trabajo</th><th scope="col">Cant.</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr>
+          </thead>
+          <tbody id="hoja-items"></tbody>
+        </table>
+        <dl class="hoja-totales">
+          <div><dt>Subtotal</dt><dd id="hoja-subtotal"></dd></div>
+          <div id="hoja-descuento-fila" hidden><dt>Descuento</dt><dd id="hoja-descuento"></dd></div>
+          <div id="hoja-iva-fila" hidden><dt>IVA (19%)</dt><dd id="hoja-iva"></dd></div>
+          <div class="hoja-total"><dt>Total</dt><dd id="hoja-total"></dd></div>
+        </dl>
+        <p id="hoja-notas" class="hoja-notas"></p>
+        <p class="hoja-pie">Generado con Cotiza Oficios</p>
+      </article>
+
+      <div class="acciones">
+        <p class="barra-total"><span>Total</span> <strong id="barra-total">$ 0</strong></p>
+        <div class="acciones-botones">
+          <button type="button" id="btn-imprimir" class="boton boton-secundario">Guardar PDF</button>
+          <a id="btn-whatsapp" class="boton boton-principal" href="https://wa.me/" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        </div>
+        <button type="button" id="btn-nueva" class="enlace">Nueva cotización</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
