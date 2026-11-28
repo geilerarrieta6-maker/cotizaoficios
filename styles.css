@@ -331,6 +331,15 @@ textarea { resize: vertical; }
   .fila .quitar { justify-self: stretch; }
 }
 
+.pie-encuesta {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--espacio) 170px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+.pie-encuesta a { color: var(--acento); }
+
 @media print {
   body { background: #fff; }
   .cabecera, .formulario, .acciones, .errores, .tablero > .formulario { display: none !important; }
