@@ -279,6 +279,39 @@
     return C.validarCotizacion({ items: estado.items, descuentoPct: estado.descuentoPct });
   }
 
+  // Descarga el PDF directamente (sin el diálogo de impresión del navegador).
+  function descargarPdf() {
+    const fecha = estado.fecha || hoyISO();
+    const validezTexto = C.fechaLarga(C.fechaValidezISO(fecha, Number(estado.validezDias)));
+    const numero = C.numeroCotizacion(fecha, estado.consecutivo);
+    const totales = C.calcularTotales({
+      items: estado.items,
+      descuentoPct: estado.descuentoPct,
+      aplicarIva: estado.aplicarIva,
+    });
+    const items = estado.items.filter(tieneContenido).map((item) => ({
+      descripcion: (item.descripcion || '').trim() || '(sin descripción)',
+      cantidad: item.cantidad,
+      precio: C.leerNumero(item.precio) || 0,
+      subtotal: C.lineaSubtotal(item),
+    }));
+    window.CotizaPdf.descargar(window.jspdf.jsPDF, {
+      numero,
+      fecha: C.fechaLarga(fecha),
+      validezTexto,
+      profesional: estado.oficio.profesional || '(sin nombre)',
+      oficio: estado.oficio.oficio,
+      contacto: [estado.oficio.telefono, estado.oficio.ciudad].filter(Boolean).join(' · '),
+      cliente: estado.cliente.nombre,
+      direccion: estado.cliente.direccion,
+      items,
+      totales,
+      descuentoPct: estado.descuentoPct,
+      aplicaIva: estado.aplicarIva,
+      notas: estado.notas,
+    }, C.formatearCOP, `${numero}.pdf`);
+  }
+
   formulario.addEventListener('input', manejarCambio);
   formulario.addEventListener('change', manejarCambio);
 
@@ -302,7 +335,11 @@
     intentoEnviar = true;
     actualizarResumen();
     if (validarAhora().length === 0) {
-      window.print();
+      if (window.jspdf && window.CotizaPdf) {
+        descargarPdf();
+      } else {
+        window.print();
+      }
     }
   });
 
